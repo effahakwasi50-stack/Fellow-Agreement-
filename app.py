@@ -110,7 +110,6 @@ FELLOWS_SEED: List[str] = [
     "Prof. Ahmed Agyapong",
     "Prof. Abdul Samed Muntaka",
     "Miss Akua Afriyie Addae",
-    "Dr. Benjamin Afotey",
     "Mrs. Emelia Oteng-Seifah",
     "Prof. Foster Frempong",
     "Dr. S A. M Yegblemenawo",
@@ -203,10 +202,16 @@ def init_db() -> None:
             """
         )
         # Always make sure every name in FELLOWS_SEED is in the directory,
-        # so names added to the list in the code show up after the next restart.
+        # so the directory always matches the list in the code after a restart.
         conn.executemany(
             "INSERT OR IGNORE INTO fellows_directory (full_name) VALUES (?)",
             [(name,) for name in FELLOWS_SEED],
+        )
+        # ...and remove any name that is no longer in FELLOWS_SEED.
+        placeholders = ",".join("?" for _ in FELLOWS_SEED)
+        conn.execute(
+            f"DELETE FROM fellows_directory WHERE full_name NOT IN ({placeholders})",
+            FELLOWS_SEED,
         )
         conn.commit()
 
