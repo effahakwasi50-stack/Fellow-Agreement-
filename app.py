@@ -68,7 +68,7 @@ FELLOWS_SEED: List[str] = [
     "Rev Stephen Akyeampong",
     "Prof. Ebenezer J. D. Belford",
     "Mr. Thomas Adjei-Gyapong",
-    "Dr. Akua A Badu Sampene",
+    "Dr. (Mrs) Akua A Badu Sampene",
     "Mr. Mark Owusu Yeboah",
     "Prof. Victor Owusu",
     "Mr. Felix Annor Anim",
