@@ -16,7 +16,7 @@ import pandas as pd
 import requests
 import streamlit as st
 from docx import Document
-from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT, WD_ROW_HEIGHT_RULE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -573,8 +573,12 @@ def _shade_cell(cell, hex_fill: str) -> None:
     tc_pr.append(shd)
 
 
-def build_word_list(records: List[dict]) -> bytes:
-    """Word document: table with Fellow Name | Staff ID Number | Electronic Signature."""
+def build_word_list(records: List[dict], total_rows: int = 0) -> bytes:
+    """Word document: table with Fellow Name | Staff ID Number | Electronic Signature.
+
+    Registered Fellows come first; the table is then padded with empty rows up to
+    total_rows so it can be printed and filled in by hand.
+    """
     doc = Document()
     title = doc.add_paragraph()
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -588,6 +592,11 @@ def build_word_list(records: List[dict]) -> bytes:
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     widths = [Inches(2.6), Inches(1.7), Inches(2.2)]
 
+    header_pr = table.rows[0]._tr.get_or_add_trPr()
+    header_flag = OxmlElement("w:tblHeader")
+    header_flag.set(qn("w:val"), "true")
+    header_pr.append(header_flag)
+
     for idx, label in enumerate(["Fellow Name", "Staff ID Number", "Electronic Signature"]):
         cell = table.rows[0].cells[idx]
         cell.width = widths[idx]
@@ -598,11 +607,22 @@ def build_word_list(records: List[dict]) -> bytes:
         r.bold = True
         r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
 
-    for row in dedupe_latest(sorted(records, key=lambda r: r["id"])):
-        cells = table.add_row().cells
+    def _style_row(row_obj) -> None:
+        row_obj.height = Inches(0.6)
+        row_obj.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+        tr_pr = row_obj._tr.get_or_add_trPr()
+        cant_split = OxmlElement("w:cantSplit")
+        cant_split.set(qn("w:val"), "true")
+        tr_pr.append(cant_split)
         for idx in range(3):
-            cells[idx].width = widths[idx]
-            cells[idx].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            row_obj.cells[idx].width = widths[idx]
+            row_obj.cells[idx].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+
+    registered_rows = dedupe_latest(sorted(records, key=lambda r: r["id"]))
+    for row in registered_rows:
+        new_row = table.add_row()
+        _style_row(new_row)
+        cells = new_row.cells
         cells[0].paragraphs[0].add_run(str(row["full_name"]))
         cells[1].paragraphs[0].add_run(str(row["staff_id"]))
         sig_para = cells[2].paragraphs[0]
@@ -611,6 +631,10 @@ def build_word_list(records: List[dict]) -> bytes:
             sig_para.add_run().add_picture(io.BytesIO(row["signature_image"]), width=Inches(1.7))
         except Exception:
             sig_para.add_run("(signature unavailable)")
+
+    # Empty rows for hand-filling, so the table has one row per Fellow in total
+    for _ in range(max(total_rows - len(registered_rows), 0)):
+        _style_row(table.add_row())
 
     buf = io.BytesIO()
     doc.save(buf)
@@ -923,7 +947,7 @@ with tab_verify:
 @st.cache_data(show_spinner=False)
 def cached_word_list(version: tuple) -> bytes:
     """Rebuild the Word file only when the registrations have actually changed."""
-    return build_word_list(fetch_submissions())
+    return build_word_list(fetch_submissions(), total_rows=len(fetch_fellows()))
 
 
 @st.fragment(run_every=10)
@@ -954,6 +978,7 @@ def show_current_list() -> None:
         len(registered),
         registered[-1]["id"] if registered else 0,
         registered[-1]["timestamp"] if registered else "",
+        total_fellows,
     )
     try:
         word_bytes = cached_word_list(version)
