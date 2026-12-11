@@ -168,7 +168,7 @@ FELLOWS_SEED: List[str] = [
     "Dr (Mrs) Olivia Christos",
     "Prof Benjamin Afotey",
     "Dr David Azanu",
-    "Dr. Lawrence Opoku Boateng",
+    "Dr. Lawrence Opoku Boampong",
     "Dr Stella Afi Makafui Yegblemenawo",
 ]
 
