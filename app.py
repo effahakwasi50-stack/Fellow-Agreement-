@@ -121,7 +121,7 @@ FELLOWS_SEED: List[str] = [
     "Dr. Dorothy A.Y Agyapong",
     "Prof. John Boulard Forkuor",
     "Mr. Collins Abaitey",
-    "Mrs. Juliet Oppong-Asare Ansah",
+    "Mrs. Juliet Op-Asare Ansah",
     "Mr. Godwin Boakye Antwi",
     "Prof. De-Graft Owusu Manu",
     "Dr. Samuel Asante Gyamerah",
@@ -168,8 +168,9 @@ FELLOWS_SEED: List[str] = [
     "Dr (Mrs) Olivia Christos",
     "Prof Benjamin Afotey",
     "Dr David Azanu",
-    "Dr. Lawrence Opoku Boampong",
+    "Dr. Lawrence Opoku Boateng",
     "Dr Stella Afi Makafui Yegblemenawo",
+    "Dr Emmanuel Banahene Owusu",
 ]
 
 
