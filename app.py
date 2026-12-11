@@ -112,7 +112,6 @@ FELLOWS_SEED: List[str] = [
     "Miss Akua Afriyie Addae",
     "Mrs. Emelia Oteng-Seifah",
     "Prof. Foster Frempong",
-    "Dr. S A. M Yegblemenawo",
     "Mr. Christopher Addo",
     "Prof. Twum Frimpong",
     "Dr. Kafui Kwesi Agyeman",
@@ -170,6 +169,7 @@ FELLOWS_SEED: List[str] = [
     "Prof Benjamin Afotey",
     "Dr David Azanu",
     "Dr. Lawrence Opoku Boateng",
+    "Dr Stella Afi Makafui Yegblemenawo",
 ]
 
 
