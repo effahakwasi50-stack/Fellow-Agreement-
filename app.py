@@ -8,7 +8,7 @@ import os
 import re
 import sqlite3
 import zipfile
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -41,6 +41,16 @@ def _secret(name: str, default: str = "") -> str:
 # the app falls back to the local SQLite file (which Streamlit may wipe on restart).
 SHEETS_URL = _secret("APPS_SCRIPT_URL")
 SHEETS_PIN = _secret("APPS_SCRIPT_PIN")
+# Registration closes at this moment. Ghana time = GMT = UTC.
+# To extend or reopen registration, change this date and redeploy.
+REGISTRATION_DEADLINE = datetime(2026, 12, 15, 8, 20, tzinfo=timezone.utc)
+DEADLINE_TEXT = "15 December 2026 at 8:20 AM GMT"
+
+
+def registration_closed() -> bool:
+    return datetime.now(timezone.utc) >= REGISTRATION_DEADLINE
+
+
 DB_PATH = "republic_hall_records.db"
 LOGO_CANDIDATES = [
     "public/assets/aistudio/logo.jpg_982440ba.png",
@@ -856,7 +866,22 @@ with tab_verify:
             """,
             unsafe_allow_html=True,
         )
-        st.button("Register Another Fellow", on_click=start_new_agreement)
+        if not registration_closed():
+            st.button("Register Another Fellow", on_click=start_new_agreement)
+    elif registration_closed():
+        st.markdown(
+            f"""
+            <div style="background:#FFFFFF; border:2px solid #B91C1C; border-radius:14px;
+                        padding:2.5rem 1.5rem; margin:1rem 0; text-align:center;">
+                <p style="color:#B91C1C; font-size:2rem; font-weight:800; margin:0;">Registration Closed</p>
+                <p style="color:#334155; font-size:1.05rem; margin:0.75rem 0 0 0;">
+                    The registration deadline ({DEADLINE_TEXT}) has passed.
+                    No new registrations can be made.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     else:
         fellow_names = [name for _, name in fellows_rows]
 
@@ -920,7 +945,9 @@ with tab_verify:
             st.markdown("#### Step 4: Confirm")
             if st.button("Confirm & Submit", type="primary", use_container_width=True):
                 sig_png = extract_signature_png(canvas_result)
-                if not selected_fellow:
+                if registration_closed():
+                    st.error(f"Registration has closed ({DEADLINE_TEXT}). Your submission was not saved.")
+                elif not selected_fellow:
                     st.error("Please select a Fellow name in Step 1.")
                 elif not staff_id.strip():
                     st.error("Please enter your Staff ID Number in Step 2.")
