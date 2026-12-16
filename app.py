@@ -43,8 +43,8 @@ SHEETS_URL = _secret("APPS_SCRIPT_URL")
 SHEETS_PIN = _secret("APPS_SCRIPT_PIN")
 # Registration closes at this moment. Ghana time = GMT = UTC.
 # To extend or reopen registration, change this date and redeploy.
-REGISTRATION_DEADLINE = datetime(2026, 12, 15, 8, 20, tzinfo=timezone.utc)
-DEADLINE_TEXT = "15 December 2026 at 8:20 AM GMT"
+REGISTRATION_DEADLINE = datetime(2026, 12, 16, 23, 59, tzinfo=timezone.utc)
+DEADLINE_TEXT = "16 December 2026 at 11:59 PM GMT"
 
 
 def registration_closed() -> bool:
